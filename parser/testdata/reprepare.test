@@ -1,0 +1,23 @@
+==== 1.0
+
+  CREATE TABLE t1(id INTEGER PRIMARY KEY, nm TEXT);
+  INSERT INTO t1 VALUES(4294967296,'a'), (4294967297,'b');
+----
+stmt 0 ok
+stmt 52 err 1 -1 111 no such table: t1
+==== 2.0
+
+  CREATE TABLE t2(x INTEGER PRIMARY KEY, y);
+  WITH s(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM s WHERE i<10)
+  INSERT INTO t2 SELECT i, i FROM s;
+----
+stmt 0 ok
+stmt 45 err 1 -1 148 no such table: t2
+==== 3.0
+
+  CREATE TABLE t(k INT, v INT);
+  WITH RECURSIVE c(x) AS (SELECT 0 UNION ALL SELECT x+1 FROM c WHERE x<399)
+   INSERT INTO t SELECT x%10, x FROM c;
+----
+stmt 0 ok
+stmt 32 err 1 -1 148 no such table: t

@@ -603,3 +603,24 @@ stmt 229 err 1 -1 290 no such table: sqlite_stat1
 stmt 290 err 1 -1 323 no such table: main.t1
 stmt 323 ok
 stmt 355 err 1 -1 451 no such table: t1
+==== 14.0
+
+  CREATE TABLE t1(a INTEGER PRIMARY KEY, b);
+  CREATE TABLE t2(c INTEGER PRIMARY KEY, d);
+  CREATE TABLE t3(e INTEGER PRIMARY KEY, f);
+  CREATE INDEX t3f ON t3(f);
+----
+stmt 0 ok
+stmt 45 ok
+stmt 90 ok
+stmt 135 err 1 -1 164 no such table: main.t3
+==== 14.1
+
+  EXPLAIN SELECT count(*) FROM t2 WHERE d IN (SELECT DISTINCT a FROM t1)
+----
+stmt 0 err 1 -1 74 no such table: t2
+==== 14.2
+
+  EXPLAIN SELECT count(*) FROM t2 WHERE d IN (SELECT DISTINCT f FROM t3)
+----
+stmt 0 err 1 -1 74 no such table: t2

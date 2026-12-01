@@ -611,3 +611,21 @@ stmt 28 ok
   SELECT count(*) FROM t7
 ----
 stmt 0 err 1 -1 27 no such table: t7
+==== auth-9.1
+
+  DROP TABLE IF EXISTS t1;
+  DROP TABLE IF EXISTS t2;
+  CREATE TABLE t1(x,y1); INSERT INTO t1 VALUES(1,'a');
+  CREATE TABLE t2(x,y2); INSERT INTO t2 VALUES(99,'z');
+----
+stmt 0 ok
+stmt 27 ok
+stmt 54 ok
+stmt 79 err 1 -1 109 no such table: t1
+stmt 109 ok
+stmt 134 err 1 -1 165 no such table: t2
+==== auth-9.2
+
+  SELECT x,y2 FROM t1 FULL JOIN t2 USING(x);
+----
+stmt 0 err 1 -1 45 no such table: t1

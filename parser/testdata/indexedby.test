@@ -385,3 +385,66 @@ stmt 72 err 1 -1 100 no such table: main.o1
   SELECT * FROM o1 INDEXED BY p2 ORDER BY 1;
 ----
 stmt 0 err 1 -1 45 no such table: o1
+==== 13.1
+
+  DROP TABLE IF EXISTS t1;
+  CREATE TABLE t1(a,b,c);
+  CREATE INDEX t1a ON t1(a);
+  CREATE INDEX t1b ON t1(b);
+  INSERT INTO t1 VALUES(1,2,3),(4,1,6),(7,8,9);
+  CREATE TABLE t0(x);
+  INSERT INTO t0 VALUES(0);
+  DROP TABLE IF EXISTS t2;
+  CREATE TABLE t2(y);
+  INSERT INTO t2 VALUES(99);
+----
+stmt 0 ok
+stmt 27 ok
+stmt 53 err 1 -1 82 no such table: main.t1
+stmt 82 err 1 -1 111 no such table: main.t1
+stmt 111 err 1 -1 159 no such table: t1
+stmt 159 ok
+stmt 181 err 1 -1 209 no such table: t0
+stmt 209 ok
+stmt 236 ok
+stmt 258 err 1 -1 287 no such table: t2
+==== 13.2
+
+  SELECT c FROM t0 JOIN (t1 INDEXED BY t1a) ON true;
+----
+stmt 0 err 1 -1 53 no such table: t0
+==== 13.3
+
+  SELECT c FROM t0 JOIN (t1 INDEXED BY t1b) ON true;
+----
+stmt 0 err 1 -1 53 no such table: t0
+==== 13.4
+
+  SELECT c FROM t0 CROSS JOIN (t1 NOT INDEXED) ON a=x;
+----
+stmt 0 err 1 -1 55 no such table: t0
+==== 13.5
+
+  SELECT c FROM t0 JOIN (t1 INDEXED BY t1x) ON true;
+----
+stmt 0 err 1 -1 53 no such table: t0
+==== 13.12
+
+  SELECT t1.c FROM t0 JOIN (t1 INDEXED BY t1a JOIN t2 ON true) ON true;
+----
+stmt 0 err 1 -1 72 no such table: t0
+==== 13.13
+
+  SELECT t1.c FROM t0 JOIN (t1 INDEXED BY t1b JOIN t2 ON true) ON true;
+----
+stmt 0 err 1 -1 72 no such table: t0
+==== 13.14
+
+  SELECT t1.c FROM t0 CROSS JOIN (t1 NOT INDEXED JOIN t2 ON true) ON a=x;
+----
+stmt 0 err 1 -1 74 no such table: t0
+==== 13.15
+
+  SELECT t1.c FROM t0 JOIN (t1 INDEXED BY t1x JOIN t2 ON true) ON true;
+----
+stmt 0 err 1 -1 72 no such table: t0

@@ -687,3 +687,48 @@ stmt 174 err 1 -1 226 no such table: t1
   INSERT INTO t1 VALUES(9876);
 ----
 stmt 0 err 1 -1 31 no such table: t1
+==== trigger1-25.1
+
+  CREATE TABLE t1(x);
+  CREATE TABLE t2(y);
+----
+stmt 0 ok
+stmt 22 ok
+==== trigger1-25.2
+
+  CREATE TRIGGER r1 AFTER INSERT ON t1 BEGIN
+    SELECT * FROM t2;
+    SELECT * FROM t2;
+    SELECT * FROM t2;
+  END;
+----
+stmt 0 err 1 -1 45 no such table: main.t1
+==== trigger1-25.3
+
+  CREATE TRIGGER r2 AFTER UPDATE ON t1 BEGIN
+    SELECT * FROM t2;
+    SELECT * FROM t2;
+    SELECT * FROM t2;
+    SELECT * FROM t2;
+  END;
+----
+stmt 0 err 1 -1 45 no such table: main.t1
+==== trigger1-26.1
+
+  PRAGMA recursive_triggers=ON;
+  CREATE TABLE t(a INTEGER PRIMARY KEY ON CONFLICT REPLACE, b INT UNIQUE);
+  INSERT INTO t VALUES(3,3),(4,4);
+  CREATE TRIGGER tr AFTER DELETE ON t
+    BEGIN
+      INSERT INTO t VALUES(9,9);
+    END;
+----
+stmt 0 ok
+stmt 32 ok
+stmt 107 err 1 -1 142 no such table: t
+stmt 142 err 1 -1 190 no such table: main.t
+==== trigger1-26.2
+
+  UPDATE t SET a=a+1, b=9 WHERE a=3;
+----
+stmt 0 err 1 -1 37 no such table: t

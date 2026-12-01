@@ -276,3 +276,24 @@ stmt 0 err 1 -1 41 no such table: st4
 ----
 stmt 0 ok
 stmt 29 err 1 -1 59 no such table: nosuchdb.dbstat
+==== 10.0
+
+  PRAGMA auto_vacuum = 0;
+  PRAGMA page_size = 1024;
+  CREATE TABLE t1(x);
+  INSERT INTO t1 VALUES( hex(randomblob(2000)) );
+----
+stmt 0 ok
+stmt 26 ok
+stmt 53 ok
+stmt 75 err 1 -1 125 no such table: t1
+==== 10.1
+
+  PRAGMA page_count
+----
+stmt 0 ok
+==== 10.2
+
+  SELECT pageno, pgoffset FROM dbstat
+----
+stmt 0 err 1 -1 39 no such table: dbstat

@@ -25,7 +25,7 @@ failure rather than as a silent divergence.
 | `tokenize.c` | `src/tokenize.c` |
 | `mkkeywordhash.c` | `tool/mkkeywordhash.c` |
 
-Both come from SQLite 3.53.4, the release pinned in
+Both come from SQLite 3.54.1, the release pinned in
 `cmd/regenerate-parse/main.go` and recorded in
 `parser/testdata/README.md`. When the pin advances, replace them.
 

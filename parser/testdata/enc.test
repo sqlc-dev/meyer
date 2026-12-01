@@ -83,3 +83,15 @@ stmt 20 err 1 -1 40 no such table: t1
     SELECT rtreecheck('t3') FROM t1;
 ----
 stmt 0 err 1 81 106 no such function: rtreecheck
+==== enc-14.1
+
+  CREATE TABLE t14(n, c);
+  INSERT INTO t14 VALUES
+     (1000, CAST(printf('%.*c', 1000, 'a') AS BLOB)),
+     (5000, CAST(printf('%.*c', 5000, 'a') AS BLOB));
+  SELECT n, length(c), length(CAST(c AS TEXT))
+    FROM t14 ORDER BY +n;
+----
+stmt 0 ok
+stmt 26 err 1 -1 159 no such table: t14
+stmt 159 err 1 -1 232 no such table: t14

@@ -145,3 +145,93 @@ stmt 0 ok
 ----
 stmt 0 ok
 stmt 21 err 1 -1 53 no such table: t
+==== 1100
+
+  CREATE TABLE t(x); 
+  INSERT INTO t VALUES(1),(2);
+----
+stmt 0 ok
+stmt 21 err 1 -1 53 no such table: t
+==== 1300
+
+  CREATE TABLE t1(a, b);
+  CREATE INDEX i1 ON t1(a);
+  INSERT INTO t1 VALUES(1, 1), (2, 2);
+----
+stmt 0 ok
+stmt 25 err 1 -1 53 no such table: main.t1
+stmt 53 err 1 -1 92 no such table: t1
+==== 1310
+
+  CREATE TABLE t2(a, b);
+  CREATE TABLE t1(c, d);
+  INSERT INTO t1 VALUES(1, 1), (2, 2);
+----
+stmt 0 ok
+stmt 25 ok
+stmt 50 err 1 -1 89 no such table: t1
+==== 1320
+
+  SELECT * FROM t1;
+----
+stmt 0 err 1 -1 20 no such table: t1
+==== 1340
+
+  SELECT * FROM t1;
+----
+stmt 0 err 1 -1 20 no such table: t1
+==== 1350
+
+  ATTACH '' AS aux;
+  CREATE TABLE aux.t3(x);
+  INSERT INTO aux.t3 VALUES(1), (2), (3);
+----
+stmt 0 ok
+stmt 20 err 1 36 43 unknown database aux
+stmt 46 err 1 -1 88 no such table: aux.t3
+==== 1400
+
+  CREATE TABLE t1(x);
+----
+stmt 0 ok
+==== 1410
+
+  CREATE TEMP TABLE tlog(y);
+  CREATE TEMP TRIGGER tr AFTER INSERT ON main.t1 BEGIN
+    INSERT INTO tlog VALUES(new.x);
+  END;
+  INSERT INTO t1 VALUES(1);
+  SELECT * FROM tlog;
+----
+stmt 0 ok
+stmt 29 err 1 -1 84 no such table: main.t1
+stmt 127 err 1 -1 155 no such table: t1
+stmt 155 err 1 -1 177 no such table: tlog
+==== 1430
+
+  INSERT INTO t1 VALUES(2);
+  SELECT * FROM tlog;
+----
+stmt 0 err 1 -1 28 no such table: t1
+stmt 28 err 1 -1 50 no such table: tlog
+==== 1440
+
+  SELECT name, tbl_name FROM temp.sqlite_schema WHERE type='trigger';
+----
+stmt 0 ok
+==== 1450
+
+  CREATE TEMP TABLE t1(x);
+  INSERT INTO temp.t1 VALUES(3);
+  SELECT * FROM tlog;
+----
+stmt 0 ok
+stmt 27 err 1 -1 60 no such table: temp.t1
+stmt 60 err 1 -1 82 no such table: tlog
+==== 1460
+
+  DROP TRIGGER temp.tr;
+  SELECT name FROM temp.sqlite_schema WHERE type='trigger';
+----
+stmt 0 err 1 -1 24 no such trigger: temp.tr
+stmt 24 ok

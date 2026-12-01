@@ -455,7 +455,7 @@ stmt 319 ok
   SELECT * FROM v1 JOIN v2 ON v1.aa=v2.aa;
 ----
 stmt 0 err 1 -1 174 no such table: t1
-==== 10.3
+==== subquery-10.3
 
   CREATE TABLE blob(
     rid INTEGER PRIMARY KEY,

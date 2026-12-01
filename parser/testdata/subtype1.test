@@ -88,3 +88,29 @@ stmt 0 ok
 ----
 stmt 0 ok
 stmt 26 err 1 -1 99 no such table: t1
+==== subtype1-600
+
+  CREATE TABLE t1(c1 TEXT);
+  INSERT INTO t1 VALUES(0);
+  SELECT count(*) FROM t1
+   WHERE (c1=json_quote(0)) AND (json_object('c',c1) IS '{"c":0}');
+----
+stmt 0 ok
+stmt 28 err 1 -1 56 no such table: t1
+stmt 56 err 1 -1 150 no such table: t1
+==== subtype1.700
+
+  CREATE TABLE t0(c0 TEXT, c1 INT);
+  INSERT INTO t0 VALUES ('1', 10);
+  CREATE INDEX i0 ON t0(c1) WHERE c0=json_quote(1);
+----
+stmt 0 ok
+stmt 36 err 1 -1 71 no such table: t0
+stmt 71 err 1 -1 123 no such table: main.t0
+==== subtype1.720
+
+  SELECT c0, json_quote(1), json_array(c0) FROM t0;
+  SELECT typeof(c0), typeof(json_quote(1)), typeof(json_array(c0)) FROM t0;
+----
+stmt 0 err 1 -1 52 no such table: t0
+stmt 52 err 1 -1 128 no such table: t0

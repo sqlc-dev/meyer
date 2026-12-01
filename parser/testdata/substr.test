@@ -1,0 +1,11 @@
+==== substr-6.1
+
+  SELECT substr('abcdefghijklmnop',-1_000_000_000_000_000);
+----
+stmt 0 ok
+==== substr-6.2
+
+  SELECT substr('abcdefghijklmnop',-1_000_000_000_000_000,
+                                      999_999_999_999_995);
+----
+stmt 0 ok

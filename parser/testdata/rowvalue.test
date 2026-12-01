@@ -614,6 +614,15 @@ stmt 202 err 1 -1 246 no such table: t0
 stmt 0 err 1 -1 68 no such table: t0
 stmt 68 err 1 -1 119 no such table: t0
 stmt 119 err 1 -1 170 no such table: t0
+==== 23.120
+
+  SELECT (SELECT +bb) >= (aa), (aa)<=(SELECT +bb) FROM t0;
+  SELECT 2 FROM t0 WHERE (SELECT +bb) >= (aa);
+  SELECT 3 FROM t0 WHERE (aa) <= (SELECT +bb);
+----
+stmt 0 err 1 -1 59 no such table: t0
+stmt 59 err 1 -1 106 no such table: t0
+stmt 106 err 1 -1 153 no such table: t0
 ==== 24.100
 
   DROP TABLE t0;
@@ -945,6 +954,33 @@ stmt 130 err 1 -1 176 no such table: t1
   SELECT (1, 'a') IN (SELECT c2, c1 from t1);
 ----
 stmt 0 err 1 -1 46 no such table: t1
+==== 35.2
+
+  CREATE TABLE t1(x,y,z);
+  INSERT INTO t1 VALUES(1,9,1);
+  CREATE UNIQUE INDEX t1xz ON t1(x,z);
+  CREATE TABLE t2(w);
+  INSERT INTO t2 VALUES(8);
+  CREATE TABLE t3(a,b);
+  INSERT INTO t3 VALUES(4,5);
+  CREATE TABLE t4(p,q);
+  CREATE INDEX t4qp ON t4(q,p);
+  INSERT INTO t4 VALUES(1,2),(4,5),(7,8);
+  SELECT *
+    FROM (SELECT avg(w) FROM t2),
+         (SELECT sum(x) FROM t1 WHERE x=z AND ((SELECT * FROM t3) IN t4) = x);
+----
+stmt 0 ok
+stmt 26 err 1 -1 58 no such table: t1
+stmt 58 err 1 -1 97 no such table: main.t1
+stmt 97 ok
+stmt 119 err 1 -1 147 no such table: t2
+stmt 147 ok
+stmt 171 err 1 -1 201 no such table: t3
+stmt 201 ok
+stmt 225 err 1 -1 257 no such table: main.t4
+stmt 257 err 1 -1 299 no such table: t4
+stmt 299 err 1 -1 423 no such table: t2
 ==== 36.0
 
   DROP TABLE t1;

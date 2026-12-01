@@ -568,3 +568,67 @@ stmt 0 ok
 stmt 44 ok
 stmt 73 ok
 stmt 128 err 1 -1 291 no such table: t1
+==== select1-22.1
+
+  CREATE TABLE t1(a); INSERT INTO t1 VALUES(1),(1),(1),(2),(3);
+  CREATE TABLE t2(b); INSERT INTO t2 VALUES(10),(11);
+  SELECT a FROM t1 UNION SELECT b FROM t2 ORDER BY 1 LIMIT 3;
+----
+stmt 0 ok
+stmt 22 err 1 -1 64 no such table: t1
+stmt 64 ok
+stmt 86 err 1 -1 118 no such table: t2
+stmt 118 err 1 -1 180 no such table: t2
+==== select1-22.2
+
+  SELECT a FROM t1 UNION SELECT b FROM t2 ORDER BY 1 LIMIT 1;
+----
+stmt 0 err 1 -1 62 no such table: t2
+==== select1-22.3
+
+  SELECT a FROM t1 UNION SELECT b FROM t2 ORDER BY 1 LIMIT 1 OFFSET 2;
+----
+stmt 0 err 1 -1 71 no such table: t2
+==== select1-22.3.dup1
+
+  SELECT a FROM t1 UNION SELECT b FROM t2 LIMIT 1;
+----
+stmt 0 err 1 -1 51 no such table: t2
+==== select1-22.4
+
+  SELECT a FROM t1 UNION SELECT b FROM t2 LIMIT 2;
+----
+stmt 0 err 1 -1 51 no such table: t2
+==== select1-23.1
+
+  DROP TABLE t1;
+  CREATE TABLE t1(xx,yy CHAR(100));
+  INSERT INTO t1(xx) VALUES(0);
+  SELECT COUNT() FROM t1 AS a0
+   WHERE (SELECT a0.yy FROM t1
+           WHERE a0.xx LIKE '' ORDER BY 8000000000 )
+   ORDER BY 8000000000;
+----
+stmt 0 err 1 -1 17 no such table: t1
+stmt 17 ok
+stmt 53 err 1 -1 85 no such table: t1
+stmt 85 err 1 -1 224 no such table: t1
+==== select1-24.1
+
+  DROP TABLE t1;
+  DROP TABLE t2;
+  CREATE TABLE t1(x INT);
+  CREATE INDEX t1x ON t1(x);
+  CREATE TABLE t2(y TEXT);
+  INSERT INTO t2 VALUES('01');
+  SELECT typeof(y), EXISTS(SELECT 1 FROM t1 WHERE x=y), typeof(y)
+    FROM t2
+   GROUP BY y;
+----
+stmt 0 err 1 -1 17 no such table: t1
+stmt 17 err 1 -1 34 no such table: t2
+stmt 34 ok
+stmt 60 err 1 -1 89 no such table: main.t1
+stmt 89 ok
+stmt 116 err 1 -1 147 no such table: t2
+stmt 147 err 1 -1 240 no such table: t2

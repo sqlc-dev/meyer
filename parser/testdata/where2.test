@@ -22,6 +22,119 @@ stmt 0 err 1 -1 106 no such table: x1
   EXPLAIN SELECT * FROM x1, x2 WHERE x=1 ORDER BY abs(5);
 ----
 stmt 0 err 1 -1 106 no such table: x1
+==== where2-6.14.1
+
+  CREATE TABLE t614a(a TEXT COLLATE NOCASE, b TEXT COLLATE NOCASE);
+  INSERT INTO t614a VALUES('AAA','BBB');
+  CREATE TABLE t614b(x,y,c TEXT);
+  INSERT INTO t614b(c) VALUES('aaa'),('bbb');
+  CREATE INDEX t614b_c ON t614b(c);
+  SELECT c FROM t614a, t614b WHERE a=c OR b=c;
+----
+stmt 0 ok
+stmt 68 err 1 -1 109 no such table: t614a
+stmt 109 ok
+stmt 143 err 1 -1 189 no such table: t614b
+stmt 189 err 1 -1 225 no such table: main.t614b
+stmt 225 err 1 -1 272 no such table: t614a
+==== where2-6.14.2
+
+  SELECT c FROM t614a, t614b WHERE c=a OR c=b;
+----
+stmt 0 err 1 -1 47 no such table: t614a
+==== where2-6.14.3
+
+  SELECT c FROM t614a, t614b WHERE c=a OR b=c;
+----
+stmt 0 err 1 -1 47 no such table: t614a
+==== where2-6.14.4
+
+  SELECT c FROM t614a, t614b WHERE a=c OR c=b;
+----
+stmt 0 err 1 -1 47 no such table: t614a
+==== where2-6.15.1
+
+  CREATE TABLE t615a(a TEXT, b TEXT);
+  INSERT INTO t615a VALUES('AAA','BBB');
+  CREATE TABLE t615b(x,y,c TEXT COLLATE NOCASE);
+  INSERT INTO t615b(c) VALUES('aaa'),('bbb');
+  CREATE INDEX t615b_c ON t615b(c);
+  SELECT c FROM t615a, t615b WHERE c=a OR c=b;
+----
+stmt 0 ok
+stmt 38 err 1 -1 79 no such table: t615a
+stmt 79 ok
+stmt 128 err 1 -1 174 no such table: t615b
+stmt 174 err 1 -1 210 no such table: main.t615b
+stmt 210 err 1 -1 257 no such table: t615a
+==== where2-6.15.2
+
+  SELECT c FROM t615a, t615b WHERE a=c OR b=c;
+----
+stmt 0 err 1 -1 47 no such table: t615a
+==== where2-6.15.3
+
+  SELECT c FROM t615a, t615b WHERE c=a OR b=c;
+----
+stmt 0 err 1 -1 47 no such table: t615a
+==== where2-6.15.4
+
+  SELECT c FROM t615a, t615b WHERE a=c OR c=b;
+----
+stmt 0 err 1 -1 47 no such table: t615a
+==== where2-6.16.1
+
+  CREATE TABLE t616a(a TEXT COLLATE NOCASE, b TEXT COLLATE NOCASE);
+  INSERT INTO t616a VALUES('AAA','BBB');
+  CREATE TABLE t616b(x,y,c TEXT COLLATE NOCASE);
+  INSERT INTO t616b(c) VALUES('aaa'),('bbb');
+  CREATE INDEX t616b_c ON t616b(c);
+  SELECT c FROM t616a, t616b WHERE c=a OR c=b;
+----
+stmt 0 ok
+stmt 68 err 1 -1 109 no such table: t616a
+stmt 109 ok
+stmt 158 err 1 -1 204 no such table: t616b
+stmt 204 err 1 -1 240 no such table: main.t616b
+stmt 240 err 1 -1 287 no such table: t616a
+==== where2-6.16.2
+
+  SELECT c FROM t616a, t616b WHERE a=c OR b=c;
+----
+stmt 0 err 1 -1 47 no such table: t616a
+==== where2-6.16.3
+
+  SELECT c FROM t616a, t616b WHERE c=a OR b=c;
+----
+stmt 0 err 1 -1 47 no such table: t616a
+==== where2-6.16.4
+
+  SELECT c FROM t616a, t616b WHERE a=c OR c=b;
+----
+stmt 0 err 1 -1 47 no such table: t616a
+==== where2-6.17.1
+
+  CREATE TABLE t617_a(a INTEGER PRIMARY KEY, b TEXT);
+  CREATE TABLE t617_b(c INTEGER PRIMARY KEY, d TEXT);
+  CREATE VIEW t617 AS SELECT a, b FROM t617_a UNION ALL SELECT c, c FROM t617_b;
+----
+stmt 0 ok
+stmt 54 ok
+stmt 108 ok
+==== where2-6.17.2
+
+  SELECT EXISTS(
+    SELECT 1
+      FROM (SELECT 1 FROM t617 WHERE a='two' OR b='i')
+     WHERE a='ex' OR b='iv'
+  ) FROM t617;
+----
+stmt 0 err 1 -1 128 no such table: t617
+==== where2-6.17.3
+
+  SELECT * FROM t617 JOIN t617 USING(a,a,b) WHERE (b=0) OR a=10;
+----
+stmt 0 err 1 -1 65 no such table: t617
 ==== where2-8.1
 
       SELECT * FROM t1 WHERE x IN (20,21) AND y IN (1,2)

@@ -47,3 +47,12 @@ stmt 91 err 1 -1 122 no such table: t4
 stmt 122 err 1 -1 153 no such table: t4
 stmt 153 err 1 169 186 unknown database aux7
 stmt 186 err 1 202 219 unknown database aux7
+==== 3.0
+
+  CREATE TABLE t1(x, y);
+  CREATE INDEX i1 ON t1(y, x);
+  INSERT INTO t1 VALUES(1, 2), (3, 4);
+----
+stmt 0 ok
+stmt 25 err 1 -1 56 no such table: main.t1
+stmt 56 err 1 -1 95 no such table: t1

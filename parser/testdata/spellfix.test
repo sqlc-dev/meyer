@@ -275,3 +275,34 @@ stmt 120 err 1 -1 163 no such table: t1
 stmt 0 err 1 -1 17 no such table: t1
 stmt 17 ok
 stmt 60 err 1 -1 217 no such table: t1
+==== 9.1
+
+  SELECT (flags & 0x200000) FROM pragma_function_list
+   WHERE name='next_char';
+----
+stmt 0 ok
+==== 9.2
+
+  CREATE TABLE dict(word);
+  INSERT INTO dict VALUES('cat'), ('car'), ('cow');
+  CREATE VIEW v1 AS SELECT next_char('c', 'dict', 'word') AS x;
+  PRAGMA trusted_schema = ON;
+  SELECT * FROM v1;
+----
+stmt 0 ok
+stmt 27 err 1 -1 79 no such table: dict
+stmt 79 ok
+stmt 143 ok
+stmt 173 err 1 -1 193 no such table: v1
+==== 9.3
+
+  PRAGMA trusted_schema = OFF;
+  SELECT * FROM v1;
+----
+stmt 0 ok
+stmt 31 err 1 -1 51 no such table: v1
+==== 9.4
+
+  PRAGMA trusted_schema = ON;
+----
+stmt 0 ok

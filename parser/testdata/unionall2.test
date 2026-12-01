@@ -44,3 +44,65 @@ stmt 119 ok
   )
 ----
 stmt 0 err 1 -1 136 no such table: y1
+==== 3.0
+
+  CREATE TABLE t0(c0);
+  CREATE TABLE t1(c0);
+  INSERT INTO t0 VALUES (NULL);
+----
+stmt 0 ok
+stmt 23 ok
+stmt 46 err 1 -1 78 no such table: t0
+==== 3.1
+
+  SELECT 5 FROM t0 WHERE (SELECT 0) 
+  UNION ALL 
+  SELECT 7 FROM t1 RIGHT JOIN t0 ON 0
+----
+stmt 0 err 1 -1 89 no such table: t1
+==== 3.2
+
+  SELECT * FROM (
+    SELECT 5 FROM t0 WHERE (SELECT 0) 
+    UNION ALL 
+    SELECT 7 FROM t1 RIGHT JOIN t0 ON 0
+  );
+----
+stmt 0 err 1 -1 117 no such table: t1
+==== 3.3
+
+  SELECT * FROM (
+    SELECT c0 FROM t0 
+    UNION ALL 
+    SELECT a.c0 FROM t0 AS a RIGHT JOIN t0 AS b ON 0
+  )
+----
+stmt 0 err 1 -1 114 no such table: t0
+==== 3.4
+
+  SELECT * FROM (
+    SELECT c0 FROM t0 
+    UNION ALL 
+    SELECT a.c0 FROM t0 AS a RIGHT JOIN t0 AS b ON 0
+  ) WHERE abs(c0)
+----
+stmt 0 err 1 -1 128 no such table: t0
+==== 3.5
+
+  CREATE TABLE t2(a, x);  CREATE INDEX t2x ON t2(x);
+  CREATE TABLE t3(b, y);  CREATE INDEX t3y ON t3(y);
+  CREATE TABLE t4(c, d);  CREATE INDEX t4d ON t4(d);
+----
+stmt 0 ok
+stmt 25 err 1 -1 53 no such table: main.t2
+stmt 53 ok
+stmt 78 err 1 -1 106 no such table: main.t3
+stmt 106 ok
+stmt 131 err 1 -1 159 no such table: main.t4
+==== 3.6
+
+  SELECT * FROM t4 CROSS JOIN (
+    SELECT a, x FROM t2 UNION ALL SELECT b, y FROM t3
+  ) AS s WHERE s.a=t4.d AND s.x=5;
+----
+stmt 0 err 1 -1 121 no such table: t4

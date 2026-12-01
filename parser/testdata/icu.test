@@ -70,3 +70,22 @@ stmt 0 err 1 10 110 no such function: icu_load_collation
   SELECT char(0x100)=='a', char(0x100)=='a' COLLATE dflt, char(0x100)=='a' COLLATE prim;
 ----
 stmt 0 err 1 -1 89 no such collation sequence: dflt
+==== icu-8.1
+
+  CREATE TABLE t1(x TEXT);
+  INSERT INTO t1 VALUES('abcdefg');
+  INSERT INTO t1 VALUES('1234567');
+----
+stmt 0 ok
+stmt 27 err 1 -1 63 no such table: t1
+stmt 63 err 1 -1 99 no such table: t1
+==== icu-8.2
+
+  SELECT * FROM t1 WHERE x LIKE CAST(x'C0A5' AS TEXT);
+----
+stmt 0 err 1 -1 55 no such table: t1
+==== icu-8.3
+
+  SELECT * FROM t1 WHERE x LIKE CAST(x'C19F' AS TEXT) || 'bcdefg';
+----
+stmt 0 err 1 -1 67 no such table: t1

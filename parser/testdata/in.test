@@ -452,7 +452,18 @@ stmt 0 err 1 -1 165 no such table: t7
     FROM t7 AS outside ORDER BY b;
 ----
 stmt 0 err 1 -1 168 no such table: t7
-==== in-13.13
+==== in-13.13-desc
+
+    SELECT
+      2 NOT IN (SELECT a FROM t7),
+      6 NOT IN (SELECT a FROM t7),
+      2 NOT IN (SELECT b FROM t7),
+      6 NOT IN (SELECT b FROM t7),
+      2 NOT IN (SELECT c FROM t7),
+      6 NOT IN (SELECT c FROM t7)
+----
+stmt 0 err 1 -1 221 no such table: t7
+==== in-13.13-asc
 
     SELECT
       2 NOT IN (SELECT a FROM t7),
@@ -490,13 +501,22 @@ stmt 235 err 1 -1 264 no such table: b
 stmt 264 err 1 -1 293 no such table: b
 stmt 293 ok
 stmt 305 err 1 -1 361 no such table: a
-==== in-13.14.dup1
+==== in-13.14-desc
 
-    CREATE INDEX i5 ON b(id);
+    CREATE INDEX i5 ON b(id DESC);
     SELECT * FROM a WHERE id NOT IN (SELECT id FROM b);
 ----
-stmt 0 err 1 -1 30 no such table: main.b
-stmt 30 err 1 -1 86 no such table: a
+stmt 0 err 1 -1 35 no such table: main.b
+stmt 35 err 1 -1 91 no such table: a
+==== in-13.14-asc
+
+  DROP INDEX i5;
+  CREATE INDEX i5 ON b(id DESC);
+  SELECT * FROM a WHERE id NOT IN (SELECT id FROM b);
+----
+stmt 0 err 1 -1 17 no such index: i5
+stmt 17 err 1 -1 50 no such table: main.b
+stmt 50 err 1 -1 104 no such table: a
 ==== in-13.15
 
     SELECT 0 WHERE (SELECT 0,0) OR (0 IN (1,2));

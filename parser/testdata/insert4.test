@@ -330,3 +330,51 @@ stmt 260 err 1 -1 301 no such table: main.t10
 stmt 301 err 1 -1 338 no such table: t10
 stmt 338 err 1 -1 359 no such table: t10
 stmt 359 ok
+==== 12.0
+
+  CREATE TABLE src(x,y,z, CONSTRAINT c1 CHECK(rowid<=5));
+  CREATE TABLE dest(x,y,z, CONSTRAINT c2 CHECK(rowid<=5));
+  INSERT INTO src(x) VALUES(22),(33),(44);
+  UPDATE src SET y=x+100, z=x*100;
+  INSERT INTO dest(x) VALUES(55),(66),(77);
+  UPDATE dest SET y=x+100, z=x*100;
+  PRAGMA integrity_check;
+----
+stmt 0 ok
+stmt 58 ok
+stmt 117 err 1 -1 160 no such table: src
+stmt 160 err 1 -1 195 no such table: src
+stmt 195 err 1 -1 239 no such table: dest
+stmt 239 err 1 -1 275 no such table: dest
+stmt 275 ok
+==== 12.1
+
+  INSERT INTO dest SELECT * FROM src;
+----
+stmt 0 err 1 -1 38 no such table: dest
+==== 12.3
+
+  SELECT rowid, x FROM dest;
+  PRAGMA integrity_check;
+----
+stmt 0 err 1 -1 29 no such table: dest
+stmt 29 ok
+==== 12.4
+
+    ALTER TABLE src DROP CONSTRAINT c1;
+    ALTER TABLE dest DROP CONSTRAINT c2;
+----
+stmt 0 err 1 -1 40 no such table: src
+stmt 40 err 1 -1 81 no such table: dest
+==== 12.5
+
+    INSERT INTO dest SELECT * FROM src;
+----
+stmt 0 err 1 -1 40 no such table: dest
+==== 12.7
+
+    SELECT rowid, x FROM dest;
+    PRAGMA integrity_check;
+----
+stmt 0 err 1 -1 31 no such table: dest
+stmt 31 ok

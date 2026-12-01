@@ -768,3 +768,21 @@ stmt 0 ok
 ----
 stmt 0 err 1 -1 32 no such table: x1
 stmt 32 ok
+==== 34.0
+
+  CREATE TABLE t1(rowid TEXT, b INTEGER);
+  CREATE TABLE t2(a TEXT, oid INTEGER);
+  CREATE TABLE t3(a TEXT, b INTEGER);
+
+  CREATE TABLE t4(a TEXT PRIMARY KEY, b INTEGER) WITHOUT ROWID;
+  CREATE TABLE t5(a INTEGER PRIMARY KEY, rowid INTEGER) WITHOUT ROWID;
+  CREATE TABLE t6(a INTEGER PRIMARY KEY, oid INTEGER) WITHOUT ROWID;
+  CREATE TABLE t7(a INTEGER PRIMARY KEY, oid INTEGER) WITHOUT ROWID;
+----
+stmt 0 ok
+stmt 42 ok
+stmt 82 ok
+stmt 120 ok
+stmt 185 ok
+stmt 256 ok
+stmt 325 ok

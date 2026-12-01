@@ -140,3 +140,42 @@ stmt 0 err 1 -1 78 no such table: t2
   SELECT term FROM t2 WHERE term=X'625f003334353637383930313233343536373839';
 ----
 stmt 0 err 1 -1 78 no such table: t2
+==== 3.0
+
+  CREATE VIRTUAL TABLE t0 USING fts4(c0);
+  INSERT INTO t0(c0) VALUES ('0zero');
+  CREATE VIRTUAL TABLE t1 USING fts4aux(t0);
+----
+stmt 0 ok
+stmt 42 err 1 -1 81 no such table: t0
+stmt 81 ok
+==== 3.1
+
+  SELECT term, term >= 5 FROM t1;
+----
+stmt 0 err 1 -1 34 no such table: t1
+==== 3.2
+
+  SELECT * FROM t1 WHERE term >= 5;
+----
+stmt 0 err 1 -1 36 no such table: t1
+==== 4.0
+
+  CREATE VIRTUAL TABLE t0 USING fts3(c0);
+  CREATE VIRTUAL TABLE t1 USING fts4aux(t0);
+  INSERT INTO t0(c0) VALUES ('abc'), ('ABC');
+----
+stmt 0 ok
+stmt 42 ok
+stmt 87 err 1 -1 133 no such table: t0
+==== 4.1
+
+  SELECT (t0.c0 = t1.term) AND (t1.term COLLATE NOCASE = 'ABC') FROM t1, t0;
+----
+stmt 0 err 1 -1 77 no such table: t1
+==== 4.2
+
+  SELECT count(*) FROM t1, t0 
+  WHERE (t0.c0 = t1.term) AND (t1.term COLLATE NOCASE = 'ABC');
+----
+stmt 0 err 1 -1 95 no such table: t1

@@ -3,7 +3,7 @@
   BEGIN;
   CREATE TABLE t1(x INTEGER PRIMARY KEY, y INTEGER);
   WITH RECURSIVE
-    cnt(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM cnt LIMIT 131072)
+    cnt(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM cnt LIMIT 4096)
   INSERT INTO t1(x, y) SELECT i, nullif(i,1)/2 FROM cnt;
   CREATE INDEX t1y ON t1(y);
   COMMIT;
@@ -12,18 +12,18 @@
 ----
 stmt 0 ok
 stmt 9 ok
-stmt 62 err 1 -1 205 no such table: t1
-stmt 205 err 1 -1 234 no such table: main.t1
-stmt 234 ok
-stmt 244 ok
+stmt 62 err 1 -1 203 no such table: t1
+stmt 203 err 1 -1 232 no such table: main.t1
+stmt 232 ok
+stmt 242 ok
 ==== 1.4
 
   SELECT id, depth, root, tablename, idcolumn, parentcolumn FROM cx
-   WHERE root=16384
+   WHERE root=2048
      AND depth=1
    ORDER BY id;
 ----
-stmt 0 err 1 -1 121 no such table: cx
+stmt 0 err 1 -1 120 no such table: cx
 ==== 1.7
 
   SELECT count(*), depth FROM cx WHERE root=1 AND depth<=5
@@ -185,3 +185,49 @@ stmt 0 ok
   SELECT * FROM c WHERE root=1;
 ----
 stmt 0 err 1 -1 32 no such table: c
+==== 8.1
+
+  CREATE VIRTUAL TABLE ct1 USING transitive_closure(
+    tablename='ct1',
+    idcolumn='id',
+    parentcolumn='root'
+  );
+----
+stmt 0 ok
+==== 8.2
+
+  SELECT id, depth FROM ct1 WHERE root=1 LIMIT 5;
+----
+stmt 0 err 1 -1 50 no such table: ct1
+==== 9.1
+
+  CREATE TABLE grp(groupId INTEGER PRIMARY KEY, parentId INT);
+  INSERT INTO grp VALUES(1,null);
+  WITH RECURSIVE c(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM c WHERE n<10)
+    INSERT INTO grp SELECT n+1, n FROM c;
+  CREATE VIRTUAL TABLE ct1 USING transitive_closure(
+    tablename='grp',
+    idcolumn='groupId',
+    parentcolumn='parentId'
+  );
+----
+stmt 0 ok
+stmt 63 err 1 -1 97 no such table: grp
+stmt 97 err 1 -1 215 no such table: grp
+stmt 215 ok
+==== 9.2
+
+  SELECT id,depth FROM ct1 WHERE root=1 ORDER BY id;
+----
+stmt 0 err 1 -1 53 no such table: ct1
+==== 9.3
+
+  SELECT id,depth FROM ct1 WHERE root=1 AND depth<=4 ORDER BY id;
+----
+stmt 0 err 1 -1 66 no such table: ct1
+==== 9.4
+
+  SELECT id,depth FROM ct1 WHERE root=1 AND depth<=9223372036854775807
+   ORDER BY id;
+----
+stmt 0 err 1 -1 87 no such table: ct1

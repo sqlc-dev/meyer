@@ -301,3 +301,59 @@ stmt 0 err 1 -1 92 no such table: t1
 ----
 stmt 0 ok
 stmt 52 err 1 -1 97 no such table: t1
+==== 12.0
+
+
+  CREATE TABLE t0(c0 TEXT);
+  CREATE INDEX i0 ON t0(c0);
+  INSERT INTO t0(c0) VALUES (NULL),(NULL),(NULL),(NULL),(NULL),(NULL),
+                          (NULL),(NULL),(NULL),(NULL),(NULL),(NULL);
+----
+stmt 0 ok
+stmt 29 err 1 -1 58 no such table: main.t0
+stmt 58 err 1 -1 198 no such table: t0
+==== 12.1
+
+  ANALYZE;
+----
+stmt 0 ok
+==== 12.2
+
+  INSERT INTO t0(c0) VALUES('A');
+----
+stmt 0 err 1 -1 34 no such table: t0
+==== 12.3
+
+  SELECT c0 FROM t0 ORDER BY c0 DESC NULLS FIRST;
+----
+stmt 0 err 1 -1 50 no such table: t0
+==== 12.4
+
+  SELECT c0 FROM t0 NOT INDEXED ORDER BY c0 DESC NULLS FIRST;
+----
+stmt 0 err 1 -1 62 no such table: t0
+==== 12.5
+
+  SELECT DISTINCT c0 FROM t0 NOT INDEXED ORDER BY c0 DESC NULLS FIRST;
+----
+stmt 0 err 1 -1 71 no such table: t0
+==== 12.6
+
+  SELECT DISTINCT c0 FROM t0 INDEXED BY i0 ORDER BY c0 DESC NULLS FIRST;
+----
+stmt 0 err 1 -1 73 no such table: t0
+==== 12.7
+
+  SELECT DISTINCT c0 FROM t0 INDEXED BY i0 ORDER BY c0 DESC NULLS LAST;
+----
+stmt 0 err 1 -1 72 no such table: t0
+==== 12.8
+
+  SELECT DISTINCT c0 FROM t0 INDEXED BY i0 ORDER BY c0 ASC NULLS FIRST;
+----
+stmt 0 err 1 -1 72 no such table: t0
+==== 12.9
+
+  SELECT DISTINCT c0 FROM t0 INDEXED BY i0 ORDER BY c0 ASC NULLS LAST;
+----
+stmt 0 err 1 -1 71 no such table: t0

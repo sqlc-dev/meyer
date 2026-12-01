@@ -1,0 +1,91 @@
+==== 1.0
+
+  CREATE TABLE t1(rowid INTEGER PRIMARY KEY, id, k);
+  INSERT INTO t1 VALUES(1, 1, 1);
+  INSERT INTO t1 VALUES(2, 2, 2);
+  INSERT INTO t1 VALUES(3, 3, 3);
+  INSERT INTO t1 VALUES(4, 4, 4);
+
+  INSERT INTO t1 VALUES(5, 1, 11);
+  INSERT INTO t1 VALUES(6, 2, 22);
+  INSERT INTO t1 VALUES(7, 3, 33);
+  INSERT INTO t1 VALUES(8, 4, 44);
+
+  CREATE VIRTUAL TABLE tt USING tcl(vtab_command)
+----
+stmt 0 ok
+stmt 53 err 1 -1 87 no such table: t1
+stmt 87 err 1 -1 121 no such table: t1
+stmt 121 err 1 -1 155 no such table: t1
+stmt 155 err 1 -1 189 no such table: t1
+stmt 189 err 1 -1 225 no such table: t1
+stmt 225 err 1 -1 260 no such table: t1
+stmt 260 err 1 -1 295 no such table: t1
+stmt 295 err 1 -1 330 no such table: t1
+stmt 330 ok
+==== 1.1
+
+  CREATE TABLE probe(id);
+  CREATE TABLE pr(id, k);
+  CREATE TABLE sl(id, dk);
+
+  INSERT INTO probe VALUES(3), (44);
+
+  INSERT INTO pr VALUES(3, 3);
+  INSERT INTO sl VALUES(3, 3);
+----
+stmt 0 ok
+stmt 26 ok
+stmt 52 ok
+stmt 79 err 1 -1 117 no such table: probe
+stmt 117 err 1 -1 149 no such table: pr
+stmt 149 err 1 -1 180 no such table: sl
+==== 1.2
+
+  with v as (
+      select sl.id as id
+      from tt
+      left join pr on pr.k = tt.k
+      join sl on sl.dk = tt.id
+  )
+  select count(*) from probe join v on v.id = probe.id;
+----
+stmt 0 err 1 -1 178 no such table: probe
+==== 2.0
+
+    CREATE VIRTUAL TABLE v40 USING fts5(c);
+    BEGIN EXCLUSIVE;
+      CREATE VIRTUAL TABLE v115 USING tcl(vtab_command);
+----
+stmt 0 ok
+stmt 44 ok
+stmt 65 ok
+==== 2.1
+
+    CREATE VIRTUAL TABLE v123 USING fts5;
+----
+stmt 0 ok
+==== 2.2
+
+    CREATE TABLE v124 (
+        a AS(a),
+        b INT
+    );
+----
+stmt 0 ok
+==== 2.3
+
+    PRAGMA quick_check;
+----
+stmt 0 ok
+==== 2.4
+
+      INSERT INTO v40 VALUES('one two three');
+      SELECT rowid FROM v40('one');
+    COMMIT;
+    SELECT rowid FROM v40('two');
+----
+stmt 0 err 1 -1 47 no such table: v40
+stmt 47 err 1 -1 83 no such table: v40
+stmt 83 ok
+stmt 95 err 1 -1 129 no such table: v40

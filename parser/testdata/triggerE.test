@@ -51,3 +51,16 @@ stmt 53 err 1 -1 89 no such table: t2
 stmt 89 err 1 -1 120 no such table: t3
 stmt 120 err 1 -1 140 no such table: t3
 stmt 140 err 1 -1 160 no such table: t2
+==== 3.0
+
+    CREATE TABLE t1(a);
+    CREATE VIRTUAL TABLE rr USING rtree(id, a, b);
+    CREATE TRIGGER r1 AFTER DELETE ON t1 BEGIN
+      SELECT a FROM t1 NATURAL LEFT JOIN rr;
+    END;
+    DELETE FROM t1;
+----
+stmt 0 ok
+stmt 24 ok
+stmt 75 err 1 -1 122 no such table: main.t1
+stmt 176 err 1 -1 196 no such table: t1

@@ -70,6 +70,20 @@ stmt 82 err 1 -1 174 no such table: t1
 ----
 stmt 0 ok
 stmt 37 err 1 47 85 no such function: eval
+==== misc8-1.9
+
+  DROP TABLE IF EXISTS t1;
+  CREATE TABLE t1(x text);
+  INSERT INTO t1 VALUES('SELECT eval(x) FROM t1');
+----
+stmt 0 ok
+stmt 27 ok
+stmt 54 err 1 -1 105 no such table: t1
+==== misc8-1.10
+
+  SELECT eval(x) FROM t1;
+----
+stmt 0 err 1 -1 26 no such table: t1
 ==== misc8-2.1
 
   CREATE TABLE t1(a INTEGER PRIMARY KEY, b INTEGER) WITHOUT ROWID;

@@ -91,3 +91,8 @@ stmt 0 err 1 -1 22 no such table: t1
     INSERT INTO t1 VALUES(3, 4);
 ----
 stmt 0 err 1 -1 33 no such table: t1
+==== misc7-generated
+
+    SELECT * FROM t1
+----
+stmt 0 err 1 -1 22 no such table: t1

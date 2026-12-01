@@ -5,3 +5,14 @@
 ----
 stmt 0 ok
 stmt 22 ok
+==== 3.0
+
+  PRAGMA page_size=1024;
+  CREATE TABLE t1(a INTEGER PRIMARY KEY, b);
+  CREATE INDEX i1 ON t1( hex(b) );
+  INSERT INTO t1 VALUES(10, randomblob(500));
+----
+stmt 0 ok
+stmt 25 ok
+stmt 70 err 1 -1 105 no such table: main.t1
+stmt 105 err 1 -1 151 no such table: t1

@@ -1,0 +1,42 @@
+==== 1.0
+
+  PRAGMA page_size = 512;
+  PRAGMA mmap_size = 10000000;
+  CREATE TABLE t1(x);
+----
+stmt 0 ok
+stmt 26 ok
+stmt 57 ok
+==== mmapleak-generated
+
+    INSERT INTO t1 VALUES(randomblob(700));
+    SELECT count(*) FROM t1;
+----
+stmt 0 err 1 -1 44 no such table: t1
+stmt 44 err 1 -1 73 no such table: t1
+==== 2.0
+
+  PRAGMA page_size = 512;
+  PRAGMA auto_vacuum = full;
+  PRAGMA mmap_size = 10000000;
+  CREATE TABLE t1(x);
+----
+stmt 0 ok
+stmt 26 ok
+stmt 55 ok
+stmt 86 ok
+==== mmapleak-generated.dup1
+
+    WITH s(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM s WHERE i<20)
+    INSERT INTO t1 SELECT randomblob(700) FROM s;
+    SELECT count(*) FROM t1;
+----
+stmt 0 err 1 -1 117 no such table: t1
+stmt 117 err 1 -1 146 no such table: t1
+==== mmapleak-generated.dup2
+
+    DELETE FROM t1;
+    SELECT count(*) FROM t1;
+----
+stmt 0 err 1 -1 20 no such table: t1
+stmt 20 err 1 -1 49 no such table: t1

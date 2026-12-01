@@ -30,3 +30,17 @@ stmt 70 err 1 -1 94 no such table: t4
       SELECT name FROM sqlite_master WHERE type='table' ORDER BY 1
 ----
 stmt 0 ok
+==== createtab-4.0
+
+  CREATE TABLE t1(a,b,c UNIQUE);
+  CREATE INDEX x1 ON t1(a);
+  CREATE VIEW v1 AS SELECT a+b AS x FROM t1;
+----
+stmt 0 ok
+stmt 33 err 1 -1 61 no such table: main.t1
+stmt 61 ok
+==== createtab-4.1
+
+  CREATE TRIGGER r1 AFTER INSERT ON t1 BEGIN SELECT true; END;
+----
+stmt 0 err 1 -1 45 no such table: main.t1

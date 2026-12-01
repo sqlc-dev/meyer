@@ -1,0 +1,74 @@
+==== 1.0
+
+  CREATE TABLE p1(a PRIMARY KEY);
+  CREATE TABLE c1(b CONSTRAINT fk REFERENCES p1(a));
+----
+stmt 0 ok
+stmt 34 ok
+==== 1.1
+
+  ALTER TABLE c1 DROP CONSTRAINT fk;
+  SELECT sql FROM sqlite_schema WHERE name='c1';
+----
+stmt 0 err 1 -1 37 no such table: c1
+stmt 37 ok
+==== 2.0
+
+  CREATE TABLE p1(a PRIMARY KEY);
+  CREATE TABLE c1(b, CONSTRAINT fk FOREIGN KEY (b) REFERENCES p1(a));
+----
+stmt 0 ok
+stmt 34 ok
+==== 2.1
+
+  ALTER TABLE c1 DROP CONSTRAINT fk;
+  SELECT sql FROM sqlite_schema WHERE name='c1';
+----
+stmt 0 err 1 -1 37 no such table: c1
+stmt 37 ok
+==== 3.0
+
+  CREATE TABLE generated(a PRIMARY KEY);
+  CREATE TABLE c1(b CONSTRAINT fk REFERENCES generated(a));
+----
+stmt 0 ok
+stmt 41 ok
+==== 3.1
+
+  ALTER TABLE c1 DROP CONSTRAINT fk;
+  SELECT sql FROM sqlite_schema WHERE name='c1';
+----
+stmt 0 err 1 -1 37 no such table: c1
+stmt 37 ok
+==== altercons3-generated
+ DROP TABLE IF EXISTS c1
+----
+stmt 0 ok
+==== altercons3-generated.dup1
+ ALTER TABLE c1 DROP CONSTRAINT fk
+----
+stmt 0 err 1 -1 35 no such table: c1
+==== altercons3-generated.dup2
+ 
+    SELECT sql FROM sqlite_schema WHERE name='c1'
+----
+stmt 0 ok
+==== 5.0
+
+  CREATE TABLE x1(a, b CONSTRAINT ott REFERENCES x2);
+  PRAGMA writable_schema = 1;
+  UPDATE sqlite_schema SET sql='CREATE TABLE x1(a, b CONSTRAINT ott REFERENCES';
+----
+stmt 0 ok
+stmt 54 ok
+stmt 84 ok
+==== 5.1
+
+  ALTER TABLE x1 DROP CONSTRAINT ott;
+----
+stmt 0 err 1 -1 38 no such table: x1
+==== 5.2
+
+  SELECT sql FROM sqlite_schema
+----
+stmt 0 ok

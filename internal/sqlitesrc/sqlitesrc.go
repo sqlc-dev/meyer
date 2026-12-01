@@ -35,10 +35,10 @@ var oracleSource []byte
 // constants and parser/testdata/README.md, regenerate the corpus, and
 // review the diff.
 const (
-	Version         = "3530400" // 3.53.4
+	Version         = "3540100" // 3.54.1
 	year            = "2026"
-	amalgamationSHA = "1e71ddf93849c6a6ecf58b827c0692073d2dd7ee40196158068f7b29f422e87d"
-	srcSHA          = "d18fa15aec74d8c17e1463f861095adc01b5ad190256acb4f91d22f0368d232b"
+	amalgamationSHA = "0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9"
+	srcSHA          = "387e7f6cad4797b17848c07d453dc6606917bb356a6cfe5a3abafd38c240c71b"
 )
 
 // Oracle returns the path to the compiled oracle binary, downloading the

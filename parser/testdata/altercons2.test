@@ -110,6 +110,11 @@ stmt 0 ok
   ALTER TABLE abc DROP CONSTRAINT one
 ----
 stmt 0 err 1 -1 39 no such table: abc
+==== 8.2
+
+  SELECT sql FROM sqlite_schema
+----
+stmt 0 ok
 ==== 9.0
 
   CREATE TABLE abc(a, b NOT NULL AS (a+1))
