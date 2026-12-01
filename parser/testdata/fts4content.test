@@ -675,3 +675,45 @@ stmt 0 ok
   INSERT INTO aa VALUES('one two three');
 ----
 stmt 0 err 1 -1 42 no such table: aa
+==== 14.0
+
+  CREATE VIRTUAL TABLE ft USING fts3(x, content='');
+----
+stmt 0 ok
+==== 14.1
+
+  PRAGMA integrity_check
+----
+stmt 0 ok
+==== 14.2
+
+  PRAGMA table_info = ft;
+----
+stmt 0 ok
+==== 14.3
+
+  CREATE VIRTUAL TABLE a USING fts4(x, content='');
+----
+stmt 0 ok
+==== 14.4
+
+  PRAGMA table_info = a;
+----
+stmt 0 ok
+==== 14.5
+
+  PRAGMA integrity_check
+----
+stmt 0 ok
+==== 14.6
+
+  INSERT INTO a(rowid, x) VALUES(1, 'one two three');
+  INSERT INTO a(rowid, x) VALUES(2, 'three two one');
+----
+stmt 0 err 1 -1 54 no such table: a
+stmt 54 err 1 -1 108 no such table: a
+==== 14.7
+
+  PRAGMA integrity_check
+----
+stmt 0 ok

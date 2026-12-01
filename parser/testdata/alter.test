@@ -444,3 +444,13 @@ stmt 179 err 1 -1 210 no such table: e
   SELECT name, type FROM sqlite_schema ORDER BY name;
 ----
 stmt 0 ok
+==== alter-22.1
+
+  CREATE TABLE t1(a,b);
+----
+stmt 0 ok
+==== alter-22.2
+
+  ALTER TABLE t1 ADD COLUMN c CHECK( if(c<10,1,sqlite_fail('bummer',1)));
+----
+stmt 0 err 1 -1 36 no such table: t1

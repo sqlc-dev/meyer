@@ -68,3 +68,17 @@ stmt 52 err 1 -1 125 no such table: t2
  SELECT test_eval('SELECT ''abcdefghij''')
 ----
 stmt 0 err 1 8 43 no such function: test_eval
+==== eval-5.1
+
+  DROP TABLE IF EXISTS t1;
+  CREATE TABLE t1(x text);
+  INSERT INTO t1 VALUES('SELECT test_eval(x) FROM t1');
+----
+stmt 0 ok
+stmt 27 ok
+stmt 54 err 1 -1 110 no such table: t1
+==== eval-5.2
+
+  SELECT test_eval(x) FROM t1;
+----
+stmt 0 err 1 -1 31 no such table: t1

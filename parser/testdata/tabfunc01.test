@@ -832,3 +832,20 @@ stmt 0 err 1 -1 126 no such table: generate_series
    LIMIT 3;
 ----
 stmt 0 err 1 -1 127 no such table: generate_series
+==== 1601
+
+    SELECT value FROM json_each(t0.c0), t0;
+----
+stmt 0 err 1 -1 44 no such table: t0
+==== 1602
+
+    SELECT value
+      FROM json_each(t0.c0), t0 RIGHT JOIN (SELECT 1)
+      WHERE t0.c0 != 400
+----
+stmt 0 err 1 -1 97 no such table: t0
+==== 1603
+
+    SELECT value FROM json_each(t0.c0), t0 RIGHT JOIN (SELECT 1);
+----
+stmt 0 err 1 -1 66 no such table: t0

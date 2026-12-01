@@ -223,3 +223,18 @@ stmt 94 err 1 -1 127 no such table: tree
   SELECT * FROM tt ORDER BY ii;
 ----
 stmt 0 err 1 -1 143 no such table: tree
+==== 400
+
+  CREATE TABLE t(a);
+----
+stmt 0 ok
+==== 410
+
+  WITH RECURSIVE c(x) AS (
+      SELECT 1
+      UNION ALL
+      SELECT c.x + 1 FROM t LEFT JOIN c ON t.a = 5 WHERE c.x < 3
+  )
+  SELECT * FROM c;
+----
+stmt 0 err 1 -1 146 no such table: t

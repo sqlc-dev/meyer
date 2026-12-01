@@ -96,3 +96,12 @@ stmt 0 ok
 stmt 41 err 1 -1 78 no such table: t5
 stmt 78 err 1 -1 115 no such table: t5
 stmt 115 err 1 -1 155 no such table: t5
+==== 6.0
+
+  CREATE VIRTUAL TABLE t6 USING fts3(a, b, c, d);
+  INSERT INTO t6 VALUES(
+      'one two three A', 'one two three B', 'one two three C', 'one two three D'
+  );
+----
+stmt 0 ok
+stmt 50 err 1 -1 161 no such table: t6

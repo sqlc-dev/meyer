@@ -72,3 +72,71 @@ stmt 0 err 1 -1 27 no such table: v2
   SELECT * FROM v2 WHERE 500 IS c;
 ----
 stmt 0 err 1 -1 35 no such table: v2
+==== 3.0
+
+  CREATE TABLE t1(a);
+  CREATE TABLE t2(b);
+  CREATE TABLE t3(c);
+  INSERT INTO t1 VALUES (NULL);
+  INSERT INTO t2 VALUES (NULL);
+  INSERT INTO t3 VALUES (NULL);
+----
+stmt 0 ok
+stmt 22 ok
+stmt 44 ok
+stmt 66 err 1 -1 98 no such table: t1
+stmt 98 err 1 -1 130 no such table: t2
+stmt 130 err 1 -1 162 no such table: t3
+==== 3.1
+
+  SELECT 
+    (SELECT count(*) FROM t1 LEFT JOIN t2 ON t3.c) 
+  FROM t3;
+----
+stmt 0 err 1 -1 73 no such table: t3
+==== 3.2
+
+  SELECT 
+    count(*) OVER (), 
+    (SELECT count(*) FROM t1 LEFT JOIN t2 ON t3.c) 
+  FROM t3;
+----
+stmt 0 err 1 -1 96 no such table: t3
+==== 3.3
+
+  SELECT count(*) FROM t1 LEFT JOIN t2 ON t1.a=t2.b
+----
+stmt 0 err 1 -1 53 no such table: t1
+==== 3.4
+
+  SELECT count(*) OVER (), count(*) FROM t1 LEFT JOIN t2 ON t1.a=t2.b
+----
+stmt 0 err 1 -1 71 no such table: t1
+==== 3.5
+
+  CREATE TABLE t4(d);
+  INSERT INTO t4 VALUES (NULL);
+  SELECT
+    count(*) OVER (),
+    (SELECT count(*) FROM t1 JOIN t2 ON t3.c RIGHT JOIN t4 ON 1)
+  FROM t3;
+----
+stmt 0 ok
+stmt 22 err 1 -1 54 no such table: t4
+stmt 54 err 1 -1 161 no such table: t3
+==== 3.6
+
+  SELECT
+    count(*) OVER (),
+    (SELECT count(*) FROM t1 RIGHT JOIN t2 ON t3.c)
+  FROM t3;
+----
+stmt 0 err 1 -1 94 no such table: t3
+==== 3.7
+
+  SELECT
+    count(*) OVER (),
+    (SELECT count(*) FROM t1 FULL JOIN t2 ON t3.c)
+  FROM t3;
+----
+stmt 0 err 1 -1 93 no such table: t3

@@ -1,0 +1,13 @@
+==== auth2-3.2
+
+  DELETE FROM t1;
+  INSERT INTO t1 VALUES(1,2,3),('a','b','c');
+  DELETE FROM t2;
+  INSERT INTO t2 SELECT * FROM t1;
+  SELECT * FROM t2;
+----
+stmt 0 err 1 -1 18 no such table: t1
+stmt 18 err 1 -1 64 no such table: t1
+stmt 64 err 1 -1 82 no such table: t2
+stmt 82 err 1 -1 117 no such table: t2
+stmt 117 err 1 -1 137 no such table: t2

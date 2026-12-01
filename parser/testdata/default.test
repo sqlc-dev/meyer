@@ -135,3 +135,109 @@ stmt 74 err 1 -1 105 no such table: t1
 ----
 stmt 0 err 1 -1 56 default value of column [Col0] is not constant
 stmt 58 err 1 -1 97 no such table: Table0
+==== 6.0
+
+    CREATE TABLE t(id INTEGER PRIMARY KEY, k INT);
+    INSERT INTO t VALUES(1,1),(2,2);
+    ALTER TABLE t ADD COLUMN c REAL DEFAULT 9223372036854775807;
+    CREATE INDEX ti ON t(c);
+    INSERT INTO t(id, k) VALUES(3,3);
+----
+stmt 0 ok
+stmt 51 err 1 -1 88 no such table: t
+stmt 88 err 1 -1 132 no such table: t
+stmt 153 err 1 -1 182 no such table: main.t
+stmt 182 err 1 -1 220 no such table: t
+==== 1.1
+
+    SELECT DISTINCT typeof(c), quote(c) FROM t;
+----
+stmt 0 err 1 -1 48 no such table: t
+==== 6.2
+
+    SELECT (SELECT c FROM t WHERE id=1) = (SELECT c FROM t WHERE id=3);
+----
+stmt 0 err 1 -1 72 no such table: t
+==== 6.3
+
+    SELECT id FROM t WHERE c = 9.2233720368547758e+18;
+----
+stmt 0 err 1 -1 55 no such table: t
+==== 6.4
+
+    SELECT id FROM t NOT INDEXED WHERE c = 9.2233720368547758e+18;
+----
+stmt 0 err 1 -1 67 no such table: t
+==== 6.5
+
+    PRAGMA integrity_check;
+----
+stmt 0 ok
+==== 6.6
+
+    CREATE TABLE u(id INTEGER PRIMARY KEY, k INT);
+    INSERT INTO u VALUES(1,1);
+    ALTER TABLE u ADD COLUMN c REAL DEFAULT (9223372036854775807);
+    CREATE UNIQUE INDEX ui ON u(c);
+----
+stmt 0 ok
+stmt 51 err 1 -1 82 no such table: u
+stmt 82 err 1 -1 126 no such table: u
+stmt 149 err 1 -1 185 no such table: main.u
+==== 6.7
+
+    INSERT INTO u(id,k) VALUES(2,2);
+----
+stmt 0 err 1 -1 37 no such table: u
+==== 6.8
+
+    SELECT count(*) FROM u NOT INDEXED WHERE c = (SELECT c FROM u WHERE id=1);
+----
+stmt 0 err 1 -1 79 no such table: u
+==== 6.9
+
+    PRAGMA integrity_check;
+----
+stmt 0 ok
+==== 6.10
+
+    CREATE TABLE c1(id INTEGER PRIMARY KEY, k INT,
+                    c REAL DEFAULT (9223372036854775807));
+    INSERT INTO c1(id,k) VALUES(1,1),(2,2),(3,3);
+    CREATE INDEX c1i ON c1(c);
+    SELECT id FROM c1 WHERE c = 9.2233720368547758e+18;
+----
+stmt 0 ok
+stmt 110 err 1 -1 160 no such table: c1
+stmt 160 err 1 -1 191 no such table: main.c1
+stmt 191 err 1 -1 247 no such table: c1
+==== 6.11
+
+    CREATE TABLE c2(id INTEGER PRIMARY KEY, k INT);
+    INSERT INTO c2 VALUES(1,1),(2,2);
+    ALTER TABLE c2 ADD COLUMN c REAL DEFAULT (1000000000000000000);
+    INSERT INTO c2(id,k) VALUES(3,3);
+    CREATE INDEX c2i ON c2(c);
+    SELECT id FROM c2 WHERE c = 1.0e+18;
+----
+stmt 0 ok
+stmt 52 err 1 -1 90 no such table: c2
+stmt 90 err 1 -1 135 no such table: c2
+stmt 158 err 1 -1 196 no such table: c2
+stmt 196 err 1 -1 227 no such table: main.c2
+stmt 227 err 1 -1 268 no such table: c2
+==== 6.12
+
+    CREATE TABLE c3(id INTEGER PRIMARY KEY, k INT);
+    INSERT INTO c3 VALUES(1,1),(2,2);
+    ALTER TABLE c3 ADD COLUMN c INT DEFAULT (9223372036854775807);
+    INSERT INTO c3(id,k) VALUES(3,3);
+    CREATE INDEX c3i ON c3(c);
+    SELECT id FROM c3 WHERE c = 9223372036854775807;
+----
+stmt 0 ok
+stmt 52 err 1 -1 90 no such table: c3
+stmt 90 err 1 -1 134 no such table: c3
+stmt 157 err 1 -1 195 no such table: c3
+stmt 195 err 1 -1 226 no such table: main.c3
+stmt 226 err 1 -1 279 no such table: c3

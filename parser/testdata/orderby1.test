@@ -103,3 +103,24 @@ stmt 111 err 1 -1 166 no such table: t10
   VALUES(2) EXCEPT SELECT '' ORDER BY abc
 ----
 stmt 0 err 1 -1 43 1st ORDER BY term does not match any column in the result set
+==== 12.0
+
+  DROP TABLE t1;
+  CREATE TABLE t1(a INT);
+  INSERT INTO t1(a) VALUES(1),(2);
+  SELECT a FROM (SELECT a FROM t1 ORDER BY a LIMIT 2)
+   GROUP BY a
+   ORDER BY a DESC;
+----
+stmt 0 err 1 -1 17 no such table: t1
+stmt 17 ok
+stmt 43 err 1 -1 78 no such table: t1
+stmt 78 err 1 -1 166 no such table: t1
+==== 12.1
+
+  SELECT a FROM (SELECT a FROM t1 ORDER BY a LIMIT 2)
+   GROUP BY a
+   ORDER BY a DESC
+   LIMIT 1;
+----
+stmt 0 err 1 -1 99 no such table: t1

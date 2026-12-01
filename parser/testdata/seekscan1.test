@@ -45,3 +45,71 @@ stmt 0 err 1 -1 87 no such table: t1
   SELECT a,b,c FROM t1 WHERE b IN (235, 345) AND c<=3 AND a='abc' ORDER BY a, b;
 ----
 stmt 0 err 1 -1 81 no such table: t1
+==== seekscan1-generated
+
+    CREATE TABLE t0(c0, c1);
+    CREATE TABLE t1(c0, c1);
+----
+stmt 0 ok
+stmt 29 ok
+==== seekscan1-generated.dup1
+
+
+    CREATE INDEX i2 ON t0(c0);
+    CREATE INDEX i3 ON t0(c1);
+  
+    INSERT INTO t0 VALUES (NULL,'c'), (0,'a'), (0.83,'d'), (9,'e'), (0.87,'b');
+    INSERT INTO t1 VALUES (NULL,'c'), (0,'a'), (0.83,'d'), (9,'e'), (0.87,'b');
+  
+    ANALYZE;
+    DELETE FROM sqlite_stat1;
+    INSERT INTO sqlite_stat1 VALUES('t0', 'i1', '4 1 1');
+    INSERT INTO sqlite_stat1 VALUES('t0', 'i0', '4 1 1');
+    INSERT INTO sqlite_stat1 VALUES('t1', 'i11', '4 1 1');
+    INSERT INTO sqlite_stat1 VALUES('t1', 'i10', '4 1 1');
+----
+stmt 0 err 1 -1 32 no such table: main.t0
+stmt 32 err 1 -1 63 no such table: main.t0
+stmt 63 err 1 -1 146 no such table: t0
+stmt 146 err 1 -1 226 no such table: t1
+stmt 226 ok
+stmt 242 err 1 -1 272 no such table: sqlite_stat1
+stmt 272 err 1 -1 330 no such table: sqlite_stat1
+stmt 330 err 1 -1 388 no such table: sqlite_stat1
+stmt 388 err 1 -1 447 no such table: sqlite_stat1
+stmt 447 err 1 -1 506 no such table: sqlite_stat1
+==== 3.0
+
+  CREATE TABLE t1(a, b, c);
+  CREATE TABLE t2(c, d);
+
+  INSERT INTO t1 VALUES
+      (1, 'a', 4), 
+      (1, 'b', 3), 
+      (1, 'c', 2), 
+      (1, 'd', 1),
+      (1, 'd', 2);
+  INSERT INTO t2 VALUES
+      ('a', 4), 
+      ('c', 1), 
+      ('d', 1),
+      ('d', 2);
+
+  CREATE INDEX t1abc ON t1(a, b, c);
+  ANALYZE;
+
+  UPDATE sqlite_stat1 SET stat = '2000 2 2 2' WHERE idx='t1abc';
+  ANALYZE sqlite_master;
+----
+stmt 0 ok
+stmt 28 ok
+stmt 53 err 1 -1 176 no such table: t1
+stmt 176 err 1 -1 266 no such table: t2
+stmt 266 err 1 -1 304 no such table: main.t1
+stmt 304 ok
+stmt 315 err 1 -1 381 no such table: sqlite_stat1
+stmt 381 ok
+==== seekscan1-generated.dup2
+ DROP INDEX IF EXISTS t2idx;
+----
+stmt 0 ok

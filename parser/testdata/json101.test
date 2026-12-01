@@ -559,6 +559,11 @@ stmt 0 ok
   SELECT value FROM json_each(x'CC141761133117621332176313331764133437656565') WHERE key='eee';
 ----
 stmt 0 ok
+==== json101-26.1b
+
+  SELECT value FROM json_each(strdup(x'CC141761133117621332176313331764133437656565')) WHERE key='eee';
+----
+stmt 0 err 1 31 104 no such function: strdup
 ==== json101-26.2
 
   SELECT json_valid(x'CC141761133117621332176313331764133437656565',8);

@@ -567,3 +567,40 @@ stmt 212 err 1 -1 232 no such table: t1
       1, 1, 1, 1;
 ----
 stmt 0 ok
+==== where-31.0
+
+  DROP TABLE IF EXISTS t1;
+  CREATE TABLE t1(
+    id INTEGER PRIMARY KEY,
+    x INTEGER NOT NULL
+  );
+  CREATE INDEX t1x ON t1(x);
+  WITH RECURSIVE seq(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM seq WHERE i<200)
+    INSERT INTO t1(id, x) SELECT i, i % 13 FROM seq;
+  ANALYZE;
+----
+stmt 0 ok
+stmt 27 ok
+stmt 102 err 1 -1 131 no such table: main.t1
+stmt 131 err 1 -1 264 no such table: t1
+stmt 264 ok
+==== where-31.1
+
+  SELECT count(*) FROM t1 WHERE x=1 OR false;
+----
+stmt 0 err 1 -1 46 no such table: t1
+==== where-31.2
+
+  SELECT count(*) FROM t1 WHERE x=1 OR false;
+----
+stmt 0 err 1 -1 46 no such table: t1
+==== where-31.3
+
+  SELECT count(*) FROM t1 WHERE x=1 OR false;
+----
+stmt 0 err 1 -1 46 no such table: t1
+==== where-31.4
+
+  SELECT count(*) FROM t1 WHERE false OR x=1
+----
+stmt 0 err 1 -1 46 no such table: t1

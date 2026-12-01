@@ -1,0 +1,23 @@
+==== 1.0
+
+  PRAGMA journal_mode = wal;
+  CREATE TABLE t1(a, b);
+  INSERT INTO t1 VALUES(1, 'one');
+  INSERT INTO t1 VALUES(2, 'two');
+  INSERT INTO t1 VALUES(3, 'three');
+----
+stmt 0 ok
+stmt 29 ok
+stmt 54 err 1 -1 89 no such table: t1
+stmt 89 err 1 -1 124 no such table: t1
+stmt 124 err 1 -1 161 no such table: t1
+==== 1.2
+
+  SELECT * FROM t1
+----
+stmt 0 err 1 -1 20 no such table: t1
+==== 1.4
+
+  SELECT * FROM t1
+----
+stmt 0 err 1 -1 20 no such table: t1

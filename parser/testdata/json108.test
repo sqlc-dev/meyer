@@ -23,3 +23,73 @@ stmt 0 err 1 -1 73 no such table: t1
   SELECT count(*) FROM t1 WHERE json(j0)==json(json_pretty(j0,'/*hello*/'));
 ----
 stmt 0 err 1 -1 77 no such table: t1
+==== 2.0
+
+  CREATE TABLE obj(x);
+  INSERT INTO obj VALUES('{name:"value"}');
+
+  CREATE TABLE one(y);
+  INSERT INTO one VALUES(1);
+
+  CREATE TABLE zero(z);
+----
+stmt 0 ok
+stmt 23 err 1 -1 67 no such table: obj
+stmt 67 ok
+stmt 91 err 1 -1 120 no such table: one
+stmt 120 ok
+==== 2.1
+
+  SELECT key, value FROM json_tree(obj.x) JOIN obj;
+----
+stmt 0 err 1 -1 52 no such table: obj
+==== 2.2
+
+  SELECT key, value FROM json_tree(obj.x) LEFT JOIN obj;
+----
+stmt 0 err 1 -1 57 no such table: obj
+==== 2.3
+
+  SELECT key, value FROM json_tree(obj.x) LEFT JOIN obj WHERE obj.x!='';
+----
+stmt 0 err 1 -1 73 no such table: obj
+==== 2.4
+
+  SELECT key, value FROM json_tree(obj.x), one LEFT JOIN obj WHERE obj.x!='';
+----
+stmt 0 err 1 -1 78 no such table: one
+==== 2.5
+
+  SELECT key, value FROM json_tree(obj.x), obj LEFT JOIN one;
+----
+stmt 0 err 1 -1 62 no such table: obj
+==== 2.6
+
+  SELECT key, value FROM obj, json_tree(obj.x) LEFT JOIN one;
+----
+stmt 0 err 1 -1 62 no such table: obj
+==== 2.7
+
+  SELECT key, value FROM one LEFT JOIN json_tree(obj.x), obj;
+----
+stmt 0 err 1 -1 62 no such table: one
+==== 2.8
+
+  SELECT key, value FROM one LEFT JOIN obj, json_tree(obj.x);
+----
+stmt 0 err 1 -1 62 no such table: one
+==== 2.9
+
+  SELECT key, value FROM zero LEFT JOIN obj, json_tree(obj.x);
+----
+stmt 0 err 1 -1 63 no such table: zero
+==== 2.10
+
+  SELECT key, value FROM obj LEFT JOIN json_tree(obj.x);
+----
+stmt 0 err 1 -1 57 no such table: obj
+==== 2.11
+
+  SELECT key, value FROM obj LEFT JOIN zero, json_tree(obj.x);
+----
+stmt 0 err 1 -1 63 no such table: obj

@@ -79,3 +79,19 @@ stmt 0 err 1 8 47 no such function: fts3_exprtest
 stmt 0 ok
 stmt 52 err 1 -1 89 no such table: test
 stmt 89 err 1 -1 138 no such table: test
+==== fts3expr-11.1
+
+  SELECT fts3_exprtest('simple', 'hello', NULL);
+----
+stmt 0 err 1 10 49 no such function: fts3_exprtest
+==== fts3expr-11.2
+
+  SELECT length(
+    fts3_exprtest(
+      'simple',
+      rtrim(replace(hex(zeroblob(200000)), '00', 'a ')),
+      'col1'
+    )
+  );
+----
+stmt 0 err 1 22 133 no such function: fts3_exprtest

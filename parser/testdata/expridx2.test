@@ -1,0 +1,35 @@
+==== 1.0
+
+  PRAGMA journal_mode = wal;
+  CREATE TABLE t1(a INTEGER PRIMARY KEY, b TEXT);
+  INSERT INTO t1 VALUES(1, '{a: 10, b: 20, c: 30}');
+  INSERT INTO t1 VALUES(2, '{a: 11, b: 21, c: 31}');
+  INSERT INTO t1 VALUES(3, '{a: 12, b: 22, c: 32}');
+  INSERT INTO t1 VALUES(4, '{a: 13, b: 23, c: 33}');
+
+  CREATE INDEX t1a ON t1( (b->>'a') );
+  CREATE INDEX t1b ON t1( (b->>'b') );
+  CREATE INDEX t1c ON t1( (b->>'c') );
+
+  CREATE TABLE t2(a INTEGER PRIMARY KEY, b, c);
+  CREATE INDEX t2b ON t2( b );
+  INSERT INTO t2 VALUES(1, 1, 1);
+  INSERT INTO t2 VALUES(2, 2, 2);
+  INSERT INTO t2 VALUES(3, 3, 3);
+  INSERT INTO t2 VALUES(4, 4, 4);
+----
+stmt 0 ok
+stmt 29 ok
+stmt 79 err 1 -1 132 no such table: t1
+stmt 132 err 1 -1 185 no such table: t1
+stmt 185 err 1 -1 238 no such table: t1
+stmt 238 err 1 -1 291 no such table: t1
+stmt 291 err 1 -1 331 no such table: main.t1
+stmt 331 err 1 -1 370 no such table: main.t1
+stmt 370 err 1 -1 409 no such table: main.t1
+stmt 409 ok
+stmt 458 err 1 -1 489 no such table: main.t2
+stmt 489 err 1 -1 523 no such table: t2
+stmt 523 err 1 -1 557 no such table: t2
+stmt 557 err 1 -1 591 no such table: t2
+stmt 591 err 1 -1 625 no such table: t2

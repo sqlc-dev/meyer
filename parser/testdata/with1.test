@@ -916,22 +916,22 @@ stmt 0 ok
 stmt 0 ok
 ==== 22.1
 
-  WITH RECURSIVE c AS NOT MATERIALIZED (
-     WITH RECURSIVE c AS NOT MATERIALIZED (
-        WITH RECURSIVE c AS NOT MATERIALIZED (
-           WITH RECURSIVE c AS NOT MATERIALIZED (
-               WITH  c AS (VALUES(0))
-               SELECT 1 FROM c LEFT JOIN c ON ltrim(1)
-           )
-           SELECT 1 FROM c,c,c,c,c,c,c,c,c
-        )
-        SELECT  2 FROM c,c,c,c,c,c,c,c,c
-     )
-     SELECT 3 FROM c,c,c,c,c,c,c,c,c
-  )
-  SELECT 4 FROM c,c,c,c,c,c,c,c,c;
+    WITH RECURSIVE c AS NOT MATERIALIZED (
+       WITH RECURSIVE c AS NOT MATERIALIZED (
+          WITH RECURSIVE c AS NOT MATERIALIZED (
+             WITH RECURSIVE c AS NOT MATERIALIZED (
+                 WITH  c AS (VALUES(0))
+                 SELECT 1 FROM c LEFT JOIN c ON ltrim(1)
+             )
+             SELECT 1 FROM c,c,c,c,c,c,c,c,c
+          )
+          SELECT  2 FROM c,c,c,c,c,c,c,c,c
+       )
+       SELECT 3 FROM c,c,c,c,c,c,c,c,c
+    )
+    SELECT 4 FROM c,c,c,c,c,c,c,c,c;
 ----
-stmt 0 err 1 -1 465 too many FROM clause terms, max: 200
+stmt 0 err 1 -1 493 VIEWs and/or subqueries nested too deep
 ==== 23.1
 
   CREATE TABLE t1(id INTEGER NULL PRIMARY KEY, name Text);
@@ -1100,3 +1100,15 @@ stmt 0 err 1 -1 17 no such table: t1
 stmt 17 ok
 stmt 59 err 1 -1 97 no such table: t1
 stmt 97 err 1 -1 291 no such table: t1
+==== 29.1
+
+  DROP TABLE t1;
+  CREATE TABLE t1(a);
+  WITH RECURSIVE cte1(x,y,z) AS (
+      VALUES(1,2,3) UNION ALL SELECT x,4,5 FROM t1 RIGHT JOIN cte1(x)
+  )
+  SELECT * FROM cte1;
+----
+stmt 0 err 1 -1 17 no such table: t1
+stmt 17 ok
+stmt 39 err 1 -1 169 no such table: t1

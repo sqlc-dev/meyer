@@ -223,3 +223,54 @@ stmt 17 ok
 stmt 39 err 1 -1 56 no such table: t2
 stmt 56 ok
 stmt 105 err 1 -1 197 no such table: t1
+==== 5.1
+
+  CREATE TABLE t0(i INTEGER);
+  INSERT INTO t0 VALUES(1);
+  CREATE TABLE t1(t TEXT);
+  INSERT INTO t1 VALUES('1'),(' 1');
+----
+stmt 0 ok
+stmt 30 err 1 -1 58 no such table: t0
+stmt 58 ok
+stmt 85 err 1 -1 122 no such table: t1
+==== 5.2
+
+  SELECT *,i=t, t=i, +i=t, t=+i, i=+t, +t=i, +i=+t FROM t0,t1 ORDER BY 2;
+----
+stmt 0 err 1 -1 74 no such table: t0
+==== 5.3
+
+  SELECT (SELECT t FROM t1 WHERE i=t ORDER BY t) FROM t0;
+----
+stmt 0 err 1 -1 58 no such table: t0
+==== 5.4
+
+  SELECT (SELECT t FROM t1 WHERE t=i ORDER BY t) FROM t0;
+----
+stmt 0 err 1 -1 58 no such table: t0
+==== 5.5
+
+  SELECT (SELECT t FROM t1 WHERE +i=t ORDER BY t) FROM t0;
+----
+stmt 0 err 1 -1 59 no such table: t0
+==== 5.6
+
+  SELECT (SELECT t FROM t1 WHERE t=+i ORDER BY t) FROM t0;
+----
+stmt 0 err 1 -1 59 no such table: t0
+==== 5.7
+
+  SELECT (SELECT t FROM t1 WHERE i=+t ORDER BY t) FROM t0;
+----
+stmt 0 err 1 -1 59 no such table: t0
+==== 5.8
+
+  SELECT (SELECT t FROM t1 WHERE +t=i ORDER BY t) FROM t0;
+----
+stmt 0 err 1 -1 59 no such table: t0
+==== 5.9
+
+  SELECT (SELECT t FROM t1 WHERE +t=+i ORDER BY t) FROM t0;
+----
+stmt 0 err 1 -1 60 no such table: t0

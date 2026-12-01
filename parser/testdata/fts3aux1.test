@@ -381,3 +381,17 @@ stmt 267 err 1 -1 289 no such table: aux2
  CREATE VIRTUAL TABLE att.aux3 USING fts4aux(main, ft1)
 ----
 stmt 0 err 1 22 45 unknown database att
+==== 9.0
+
+  CREATE VIRTUAL TABLE t0 USING fts4(c0, c1, c2);
+  CREATE VIRTUAL TABLE t1 USING fts4aux(t0);
+  INSERT INTO t0(c2) VALUES ('x');
+----
+stmt 0 ok
+stmt 50 ok
+stmt 95 err 1 -1 130 no such table: t0
+==== 9.1
+
+  SELECT * FROM t1;
+----
+stmt 0 err 1 -1 20 no such table: t1

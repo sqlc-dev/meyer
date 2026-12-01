@@ -83,3 +83,143 @@ stmt 0 ok
   SELECT format('%,.0f %,.0f',12345e+10, 12345e+11);
 ----
 stmt 0 ok
+==== printf-20.1
+
+  SELECT format('{%!.3J:5}','abcdefg')->>'abc';
+----
+stmt 0 ok
+==== printf-20.2
+
+  SELECT format('{%!.3J:5}','αβγδεζη')->>'αβγ';
+----
+stmt 0 ok
+==== printf-20.3
+
+  SELECT format('{%.6J:5}','abcdefg')->>'abcdef';
+----
+stmt 0 ok
+==== printf-20.4
+
+  SELECT format('{%.6J:5}','αβγδεζη')->>'αβγ';
+----
+stmt 0 ok
+==== printf-20.5
+
+  SELECT format('{"%!.3j":5}','abcdefg')->>'abc';
+----
+stmt 0 ok
+==== printf-20.6
+
+  SELECT format('{"%!.3j":5}','αβγδεζη')->>'αβγ';
+----
+stmt 0 ok
+==== printf-20.7
+
+  SELECT format('{"%.6j":5}','abcdefg')->>'abcdef';
+----
+stmt 0 ok
+==== printf-20.8
+
+  SELECT format('{"%.6j":5}','αβγδεζη')->>'αβγ';
+----
+stmt 0 ok
+==== printf-20.9
+
+  WITH RECURSIVE c(n,t) AS (
+    VALUES(1,char(1))
+    UNION ALL
+    SELECT n+1, t||char(n+1) FROM c WHERE n<0x7e
+  )
+  SELECT hex(format('{"a":%J}',t)->>'a') FROM c WHERE n=0x7e;
+----
+stmt 0 ok
+==== printf-20.10
+
+  SELECT format('1-%j-2-%J-3',null,null);
+----
+stmt 0 ok
+==== printf-20.11
+
+  SELECT format('<%6J>','いち');
+----
+stmt 0 ok
+==== printf-20.12
+
+  SELECT format('<%!6J>','いち');
+----
+stmt 0 ok
+==== printf-20.13
+
+  SELECT format('<%!-6J>','いち');
+----
+stmt 0 ok
+==== printf-20.14
+
+  SELECT format('<%6.8J>','いち, に, さん');
+----
+stmt 0 ok
+==== printf-20.15
+
+  SELECT format('<%!6.2J>','いち, に, さん');
+----
+stmt 0 ok
+==== printf-20.16
+
+  SELECT format('<%!-6.2J>','いち, に, さん');
+----
+stmt 0 ok
+==== printf-20.17
+
+  SELECT format('<%6j>','いち');
+----
+stmt 0 ok
+==== printf-20.18
+
+  SELECT format('<%!6j>','いち');
+----
+stmt 0 ok
+==== printf-20.19
+
+  SELECT format('<%!-6j>','いち');
+----
+stmt 0 ok
+==== printf-20.20
+
+  SELECT format('<%6.8j>','いち, に, さん');
+----
+stmt 0 ok
+==== printf-20.21
+
+  SELECT format('<%!6.2j>','いち, に, さん');
+----
+stmt 0 ok
+==== printf-20.22
+
+  SELECT format('<%!-6.2j>','いち, に, さん');
+----
+stmt 0 ok
+==== printf-20.23
+
+  SELECT format('<%.7j>','abc"""def');
+----
+stmt 0 ok
+==== printf-20.24
+
+  SELECT format('<%j>','abc'||char(0x1f)||'def');
+----
+stmt 0 ok
+==== printf-20.25
+
+  SELECT format('<%.4j>','a"b"c');
+----
+stmt 0 ok
+==== printf-20.26
+
+  SELECT format('<%.1J>','abcdef');
+----
+stmt 0 ok
+==== printf-20.27
+
+  SELECT format('<%.0J>','abcdef');
+----
+stmt 0 ok

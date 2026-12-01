@@ -47,3 +47,15 @@ stmt 101 err 1 -1 141 no such table: t3
 stmt 141 err 1 -1 176 no such table: t3
 stmt 176 err 1 -1 210 no such table: t3
 stmt 210 err 1 -1 244 no such table: t3
+==== 3.0
+
+  CREATE TABLE t4(a REAL, b REAL DEFAULT 5);
+  CREATE TABLE t5(a REAL PRIMARY KEY, b REAL, c) WITHOUT ROWID;
+----
+stmt 0 ok
+stmt 45 ok
+==== 3.1.6
+
+  SELECT typeof(a), typeof(b) FROM t4 ORDER BY rowid;
+----
+stmt 0 err 1 -1 54 no such table: t4

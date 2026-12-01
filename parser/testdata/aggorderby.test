@@ -148,3 +148,24 @@ stmt 0 ok
 ----
 stmt 0 ok
 stmt 25 err 1 -1 56 no such table: t1
+==== 11.0
+
+  CREATE TABLE t1(a);
+  CREATE TABLE t2(b);
+  INSERT INTO t1 VALUES(42);
+  INSERT INTO t2 VALUES(2);
+----
+stmt 0 ok
+stmt 22 ok
+stmt 44 err 1 -1 73 no such table: t1
+stmt 73 err 1 -1 101 no such table: t2
+==== 11.1
+
+  SELECT sum(b ORDER BY a) FROM t1, t2;
+----
+stmt 0 err 1 -1 40 no such table: t1
+==== 11.2
+
+  SELECT group_concat(b ORDER BY a) FROM t1, t2;
+----
+stmt 0 err 1 -1 49 no such table: t1

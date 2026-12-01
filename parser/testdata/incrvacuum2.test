@@ -68,3 +68,67 @@ stmt 830 err 1 -1 850 no such table: t1
 ----
 stmt 0 ok
 stmt 34 ok
+==== 5.0
+
+    PRAGMA page_size = 4096;
+    PRAGMA auto_vacuum = INCREMENTAL;
+    PRAGMA journal_mode = wal;
+----
+stmt 0 ok
+stmt 29 ok
+stmt 67 ok
+==== 5.2
+
+    PRAGMA integrity_check;
+----
+stmt 0 ok
+==== 5.3
+
+    PRAGMA wal_checkpoint
+----
+stmt 0 ok
+==== 5.4
+
+    PRAGMA auto_vacuum = 0;
+    PRAGMA page_size = 1024;
+    PRAGMA journal_mode = wal;
+    CREATE TABLE t1 (a TEXT);
+----
+stmt 0 ok
+stmt 28 ok
+stmt 57 ok
+stmt 88 ok
+==== 5.6
+
+    PRAGMA integrity_check;
+----
+stmt 0 ok
+==== 5.7
+
+    PRAGMA wal_checkpoint
+----
+stmt 0 ok
+==== 5.8
+
+    PRAGMA integrity_check;
+----
+stmt 0 ok
+==== 5.9
+
+    PRAGMA page_size = 65536;
+    PRAGMA auto_vacuum = INCREMENTAL;
+    PRAGMA journal_mode = wal;
+----
+stmt 0 ok
+stmt 30 ok
+stmt 68 ok
+==== 5.11
+
+    PRAGMA integrity_check;
+----
+stmt 0 ok
+==== 5.12
+
+    PRAGMA wal_checkpoint
+----
+stmt 0 ok

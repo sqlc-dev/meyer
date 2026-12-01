@@ -1,0 +1,19 @@
+==== 5.0
+
+    PRAGMA cache_size = 100;
+    CREATE TABLE t1(a INTEGER PRIMARY KEY, b UNIQUE);
+----
+stmt 0 ok
+stmt 29 ok
+==== 5.1
+
+    WITH s(i) AS (
+        VALUES(1) UNION ALL SELECT i+1 FROM s WHERE i<1000
+    )
+    INSERT INTO t1 SELECT NULL, randomblob(100) FROM s;
+    BEGIN;
+      UPDATE t1 SET b=randomblob(100);
+----
+stmt 0 err 1 -1 140 no such table: t1
+stmt 140 ok
+stmt 151 err 1 -1 190 no such table: t1

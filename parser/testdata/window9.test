@@ -232,10 +232,11 @@ stmt 0 err 1 -1 48 no such table: v1
   SELECT(
       SELECT x UNION 
       SELECT sum( avg((SELECT x FROM v1)) ) OVER()
+      ORDER BY 1
   )
   FROM v1;
 ----
-stmt 0 err 1 -1 98 no such table: v1
+stmt 0 err 1 -1 115 no such table: v1
 ==== 9.0
 
   CREATE TABLE t1(a, b, c);

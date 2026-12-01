@@ -285,3 +285,61 @@ stmt 0 err 1 -1 64 no such table: t3
   SELECT lower(x) FROM t3 FULL JOIN t4 USING(x) WHERE x='Abc';
 ----
 stmt 0 err 1 -1 63 no such table: t3
+==== 9.0
+
+  CREATE TABLE t0(a INTEGER PRIMARY KEY);
+  INSERT INTO t0 VALUES(5);
+  CREATE TABLE t1(b INTEGER);
+  INSERT INTO t1 VALUES(1);
+  CREATE TABLE t2(c INTEGER);
+  INSERT INTO t2 VALUES(7);
+----
+stmt 0 ok
+stmt 42 err 1 -1 70 no such table: t0
+stmt 70 ok
+stmt 100 err 1 -1 128 no such table: t1
+stmt 128 ok
+stmt 158 err 1 -1 186 no such table: t2
+==== 9.1
+
+  SELECT * 
+  FROM t1 JOIN t0 ON (t0.a >= 3 OR t0.a <= 0)
+----
+stmt 0 err 1 -1 59 no such table: t1
+==== 9.2
+
+  SELECT * 
+  FROM t1 JOIN t0 ON (t0.a >= 3 OR t0.a <= 0) RIGHT JOIN t2 ON 1
+----
+stmt 0 err 1 -1 78 no such table: t1
+==== 9.3
+
+  SELECT *
+  FROM t1 JOIN t0 ON (t0.a >= 3)
+  RIGHT JOIN t2 ON 1
+  WHERE t1.b IS NULL;
+----
+stmt 0 err 1 -1 87 no such table: t1
+==== 9.4
+
+  SELECT *
+  FROM t1 JOIN t0 ON (t0.a >= 3 OR t0.a <= 0)
+  RIGHT JOIN t2 ON 1
+  WHERE t1.b IS NULL;
+----
+stmt 0 err 1 -1 100 no such table: t1
+==== 10.0
+
+  DROP TABLE t1;
+  CREATE TABLE t1(a INT);
+  INSERT INTO t1 VALUES(1);
+  SELECT x.a AS xa, y.a AS yz, z.a AS za, va
+    FROM t1 AS x JOIN t1 AS y ON x.a+y.a=0
+         RIGHT JOIN t1 AS z ON z.a+y.a=0
+         CROSS JOIN (SELECT 2 AS va FROM t1 UNION ALL SELECT 3 FROM t1)
+   ORDER BY +va;
+----
+stmt 0 err 1 -1 17 no such table: t1
+stmt 17 ok
+stmt 43 err 1 -1 71 no such table: t1
+stmt 71 err 1 -1 289 no such table: t1

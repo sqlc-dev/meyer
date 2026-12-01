@@ -34,8 +34,8 @@ own goldens; they never outrank the accept/reject corpus below.
 
 | artifact | file | SHA-256 |
 |---|---|---|
-| SQLite 3.53.4 amalgamation | `https://sqlite.org/2026/sqlite-amalgamation-3530400.zip` | `1e71ddf93849c6a6ecf58b827c0692073d2dd7ee40196158068f7b29f422e87d` |
-| SQLite 3.53.4 source | `https://sqlite.org/2026/sqlite-src-3530400.zip` | `d18fa15aec74d8c17e1463f861095adc01b5ad190256acb4f91d22f0368d232b` |
+| SQLite 3.54.1 amalgamation | `https://sqlite.org/2026/sqlite-amalgamation-3540100.zip` | `0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9` |
+| SQLite 3.54.1 source | `https://sqlite.org/2026/sqlite-src-3540100.zip` | `387e7f6cad4797b17848c07d453dc6606917bb356a6cfe5a3abafd38c240c71b` |
 
 ## License
 

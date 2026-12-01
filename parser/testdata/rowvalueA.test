@@ -133,3 +133,60 @@ stmt 0 err 1 -1 77 no such table: t1
    ORDER BY +a;
 ----
 stmt 0 err 1 -1 89 no such table: t1
+==== 6.1
+
+  SELECT 'abc' = (SELECT 'ABC' COLLATE nocase);
+----
+stmt 0 ok
+==== 6.2
+
+  SELECT 'abc' IN (SELECT 'ABC' COLLATE nocase);
+----
+stmt 0 ok
+==== 6.3
+
+  SELECT ('abc', 1) = (SELECT 'ABC' COLLATE nocase, 1);
+----
+stmt 0 ok
+==== 6.4
+
+  SELECT ( SELECT CAST(123 AS INTEGER) )=='123'
+----
+stmt 0 ok
+==== 6.5
+
+  SELECT (SELECT CAST(123 AS INTEGER), 1)==('123', 1)
+----
+stmt 0 ok
+==== 6.6
+
+  SELECT ( SELECT 123 )=='123'
+----
+stmt 0 ok
+==== 6.7
+
+  CREATE TABLE t33(a, b, c);
+  INSERT INTO t33 VALUES ('abc', 1, 'i');
+  INSERT INTO t33 VALUES ('ABC', 1, 'ii');
+----
+stmt 0 ok
+stmt 29 err 1 -1 71 no such table: t33
+stmt 71 err 1 -1 114 no such table: t33
+==== 6.8
+
+  SELECT c FROM t33 WHERE (a, b) = (SELECT 'abc' COLLATE nocase, 1);
+----
+stmt 0 err 1 -1 69 no such table: t33
+==== 6.9
+
+  SELECT (a, b) = (SELECT 'abc' COLLATE nocase, 1) FROM t33;
+----
+stmt 0 err 1 -1 61 no such table: t33
+==== 6.10
+
+    SELECT c FROM t33 WHERE CASE WHEN 1
+      THEN (a, b) = (SELECT 'abc' COLLATE nocase, 1)
+      ELSE (a, b) = (SELECT 'abc' COLLATE nocase, 1)
+    END;
+----
+stmt 0 err 1 -1 155 no such table: t33
